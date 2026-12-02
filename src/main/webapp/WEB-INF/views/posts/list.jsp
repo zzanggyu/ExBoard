@@ -1,0 +1,99 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>게시판</title>
+    <link rel="stylesheet" href="<c:url value='/css/board.css' />">
+</head>
+<body>
+    <h1>게시판</h1>
+    <div class="table-wrap">
+        <table class="board-table">
+            <colgroup>
+                <col class="board-number">
+                <col class="board-title">
+                <col>
+                <col class="board-author">
+                <col class="board-date">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">내용</th>
+                    <th scope="col">작성자</th>
+                    <th scope="col">등록일</th>
+                </tr>
+            </thead>
+            <tbody>
+                <c:if test="${empty posts}">
+                    <tr><td colspan="5">등록된 게시글이 없습니다.</td></tr>
+                </c:if>
+                <c:forEach var="post" items="${posts}" varStatus="status">
+                    <tr class="board-post">
+                        <td><c:out value="${offset + status.count}" /></td>
+                        <td>
+                            <c:url var="detailUrl" value="/posts/${post.idx}">
+                                <c:param name="page" value="${currentPage}" />
+                            </c:url>
+                            <div class="board-preview">
+                                <a href="${detailUrl}"><c:out value="${post.title}" default="제목 없음" /></a>
+                            </div>
+                        </td>
+                        <td>    	
+                        	<div class="board-preview">
+					        	<c:out value="${post.contentsPreview}" />
+					    	</div>
+					    </td>
+                        <td><div class="board-single-line"><c:out value="${post.userName}" /></div></td>
+                        <td><div class="board-single-line"><c:out value="${fn:substring(post.regDate, 0, 16)}" /></div></td>
+                    </tr>
+                </c:forEach>
+            </tbody>
+        </table>
+    </div>
+    <c:if test="${totalPages > 1}">
+        <nav class="pagination" aria-label="게시판 페이지">
+            <c:if test="${currentPage > 1}">
+                <c:url var="firstUrl" value="/posts">
+                    <c:param name="page" value="1" />
+                </c:url>
+                <a href="${firstUrl}">처음</a>
+                <c:url var="previousUrl" value="/posts">
+                    <c:param name="page" value="${currentPage - 1}" />
+                </c:url>
+                <a href="${previousUrl}">이전</a>
+            </c:if>
+
+            <c:forEach begin="${firstPageLink}" end="${lastPageLink}" var="pageNumber">
+                <c:choose>
+                    <c:when test="${pageNumber == currentPage}">
+                        <span aria-current="page"><c:out value="${pageNumber}" /></span>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="pageUrl" value="/posts">
+                            <c:param name="page" value="${pageNumber}" />
+                        </c:url>
+                        <a href="${pageUrl}"><c:out value="${pageNumber}" /></a>
+                    </c:otherwise>
+                </c:choose>
+            </c:forEach>
+
+            <c:if test="${currentPage < totalPages}">
+                <c:url var="nextUrl" value="/posts">
+                    <c:param name="page" value="${currentPage + 1}" />
+                </c:url>
+                <a href="${nextUrl}">다음</a>
+                <c:url var="lastUrl" value="/posts">
+                    <c:param name="page" value="${totalPages}" />
+                </c:url>
+                <a href="${lastUrl}">마지막</a>
+            </c:if>
+        </nav>
+    </c:if>
+</body>
+</html>

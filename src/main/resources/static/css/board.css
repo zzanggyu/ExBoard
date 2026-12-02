@@ -1,0 +1,51 @@
+body { margin: 2rem auto; padding: 0 1rem; max-width: 72rem; font: 1rem/1.5 system-ui, sans-serif; color: #17243a; }
+.table-wrap { overflow-x: auto; }
+.board-table { width: 100%; min-width: 55rem; table-layout: fixed; border-collapse: collapse; }
+th, td { padding: .75rem 1rem; border-bottom: 1px solid #dce3eb; text-align: left; vertical-align: top; }
+th { background: #f1f5f9; }
+.board-number { width: 4.5rem; }
+.board-title { width: 20rem; }
+.board-author { width: 8rem; }
+.board-date { width: 12rem; }
+.board-table th { white-space: nowrap; }
+.board-post { height: 9rem; }
+.board-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    max-height: 7.5rem;
+    line-height: 1.5rem;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+.board-single-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .375rem;
+    margin-top: 1.5rem;
+}
+.pagination a, .pagination [aria-current] {
+    min-width: 2.5rem;
+    padding: .375rem .625rem;
+    border: 1px solid #dce3eb;
+    border-radius: .25rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+.pagination a:hover { background: #f1f5f9; }
+.pagination [aria-current] { background: #17243a; color: #fff; }
+
+.post-detail { max-width: 52rem; margin: 0 auto; }
+.post-detail-header { margin-top: 1.5rem; border-bottom: 1px solid #dce3eb; }
+.post-detail-header h1 { margin-bottom: .5rem; overflow-wrap: anywhere; }
+.post-detail-header p { color: #475569; }
+.post-detail-body { padding: 1.5rem 0; overflow-wrap: anywhere; }
