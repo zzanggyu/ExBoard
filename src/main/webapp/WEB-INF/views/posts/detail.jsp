@@ -8,8 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${post.title}" default="게시글" /></title>
     <link rel="stylesheet" href="<c:url value='/css/board.css' />">
+    <link rel="stylesheet" href="<c:url value='/css/header.css' />">
+    <link rel="stylesheet" href="<c:url value='/css/footer.css' />">
+    <script defer src="<c:url value='/js/session-timer.js' />"></script>
 </head>
 <body>
+    <%@ include file="/WEB-INF/views/shared/header.jspf" %>
     <main class="post-detail">
         <c:url var="listUrl" value="/posts">
             <c:param name="page" value="${listPage}" />
@@ -20,12 +24,31 @@
             <header class="post-detail-header">
                 <h1><c:out value="${post.title}" default="제목 없음" /></h1>
                 <p>
-                    작성자 <c:out value="${post.userName}" />
-                    · 등록일 <c:out value="${fn:substring(post.regDate, 0, 16)}" />
+                    작성자: <c:out value="${post.userName}" />
+                    | 등록일: <c:out value="${fn:substring(post.regDate, 0, 16)}" />
                 </p>
             </header>
             <div class="post-detail-body"><c:out value="${post.contentsPreview}" /></div>
         </article>
+
+        <c:if test="${canManagePost}">
+            <c:url var="editUrl" value="/posts/${post.idx}/edit">
+                <c:param name="page" value="${listPage}" />
+            </c:url>
+            <c:url var="deleteUrl" value="/posts/${post.idx}/delete" />
+            <form class="post-editor-actions" method="post" action="${deleteUrl}"
+                  onsubmit="return confirm('이 게시글을 삭제할까요?');">
+                <input type="hidden" name="<c:out value="${_csrf.parameterName}" />"
+                       value="<c:out value="${_csrf.token}" />">
+                <input type="hidden" name="page" value="${listPage}">
+                <a class="login-button" href="${editUrl}">수정</a>
+                <button class="login-button" type="submit">삭제</button>
+            </form>
+        </c:if>
+        <c:if test="${post.depth eq 0}">
+            <%@ include file="/WEB-INF/views/posts/replies.jspf" %>
+        </c:if>
     </main>
+    <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
 </body>
 </html>

@@ -3,11 +3,29 @@ package com.example.exboard.dto;
 public class PostDto {
 
     private long idx;
+    private int depth;
+    private String authorId;
     private String title;
     private String userName;
     private String contents;
     private String contentsPreview;
     private String regDate;
+
+    public String getAuthorId() {
+        return authorId;
+    }
+
+    public void setAuthorId(String authorId) {
+        this.authorId = authorId;
+    }
+
+    public int getDepth() {
+        return depth;
+    }
+
+    public void setDepth(int depth) {
+        this.depth = depth;
+    }
 
     public long getIdx() {
         return idx;

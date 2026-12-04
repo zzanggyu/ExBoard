@@ -8,9 +8,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>게시판</title>
     <link rel="stylesheet" href="<c:url value='/css/board.css' />">
+    <link rel="stylesheet" href="<c:url value='/css/header.css' />">
+    <link rel="stylesheet" href="<c:url value='/css/footer.css' />">
+    <script defer src="<c:url value='/js/session-timer.js' />"></script>
 </head>
 <body>
-    <h1>게시판</h1>
+    <%@ include file="/WEB-INF/views/shared/header.jspf" %>
+    <div class="board-toolbar">
+        <h1>게시판</h1>
+        <c:url var="writeUrl" value="/posts/new">
+            <c:param name="page" value="${currentPage}" />
+        </c:url>
+        <a class="login-button" href="${writeUrl}">새 글 작성</a>
+    </div>
     <div class="table-wrap">
         <table class="board-table">
             <colgroup>
@@ -49,7 +59,7 @@
 					        	<c:out value="${post.contentsPreview}" />
 					    	</div>
 					    </td>
-                        <td><div class="board-single-line"><c:out value="${post.userName}" /></div></td>
+                        <td class="board-author-name"><c:out value="${post.userName}" /></td>
                         <td><div class="board-single-line"><c:out value="${fn:substring(post.regDate, 0, 16)}" /></div></td>
                     </tr>
                 </c:forEach>
@@ -95,5 +105,6 @@
             </c:if>
         </nav>
     </c:if>
+    <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
 </body>
 </html>

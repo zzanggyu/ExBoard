@@ -1,4 +1,3 @@
-body { margin: 2rem auto; padding: 0 1rem; max-width: 72rem; font: 1rem/1.5 system-ui, sans-serif; color: #17243a; }
 .table-wrap { overflow-x: auto; }
 .board-table { width: 100%; min-width: 55rem; table-layout: fixed; border-collapse: collapse; }
 th, td { padding: .75rem 1rem; border-bottom: 1px solid #dce3eb; text-align: left; vertical-align: top; }
@@ -19,6 +18,11 @@ th { background: #f1f5f9; }
     overflow-wrap: anywhere;
     word-break: keep-all;
 }
+.board-author-name {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
 .board-single-line {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -31,6 +35,7 @@ th { background: #f1f5f9; }
     justify-content: center;
     gap: .375rem;
     margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
 }
 .pagination a, .pagination [aria-current] {
     min-width: 2.5rem;
@@ -41,11 +46,98 @@ th { background: #f1f5f9; }
     text-align: center;
     text-decoration: none;
 }
-.pagination a:hover { background: #f1f5f9; }
 .pagination [aria-current] { background: #17243a; color: #fff; }
 
-.post-detail { max-width: 52rem; margin: 0 auto; }
+.post-detail { width: 100%; max-width: 52rem; margin: 0 auto; }
 .post-detail-header { margin-top: 1.5rem; border-bottom: 1px solid #dce3eb; }
 .post-detail-header h1 { margin-bottom: .5rem; overflow-wrap: anywhere; }
 .post-detail-header p { color: #475569; }
-.post-detail-body { padding: 1.5rem 0; overflow-wrap: anywhere; }
+.post-detail-body { min-height: 10rem; padding: 1.5rem 0; overflow-wrap: anywhere; }
+
+.board-toolbar,
+.post-editor-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.post-editor { max-width: 52rem; margin: 0 auto; }
+.post-editor-form { display: grid; gap: .75rem; }
+
+.post-editor-form input,
+.post-editor-form textarea {
+    padding: .625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .375rem;
+    font: inherit;
+}
+
+.post-editor-actions { justify-content: flex-end; }
+
+.post-replies {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dce3eb;
+    padding-bottom: 1.5rem;
+}
+
+.reply-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.reply-list li {
+    padding: .75rem 0;
+    border-bottom: 1px solid #dce3eb;
+    overflow-wrap: anywhere;
+}
+
+.reply-editor textarea {
+    resize: vertical;
+}
+
+.reply-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.reply-text {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.reply-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem;
+    margin-left: auto;
+    max-width: 100%;
+}
+
+.reply-actions summary {
+    display: block;
+    width: fit-content;
+}
+
+.reply-entry:has(> .reply-actions > details[open]) > .reply-text,
+.reply-actions:has(> details[open]) > form,
+.reply-actions > details[open] > summary {
+    display: none;
+}
+
+.reply-actions:has(> details[open]),
+.reply-actions > details[open] {
+    width: 100%;
+    min-width: 0;
+}
+
+.reply-actions > details[open] .reply-editor textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}

@@ -15,4 +15,24 @@ public interface PostMapper {
     PostDto findPostByIdx(@Param("idx") long idx);
 
     long countPosts();
+
+    List<PostDto> findReplies(@Param("parentIdx") long parentIdx);
+
+    int insertReply(@Param("parentIdx") long parentIdx, @Param("authorId") String authorId,
+                    @Param("userName") String userName, @Param("contents") String contents);
+    
+    int insertPost(@Param("post") PostDto post, @Param("authorId") String authorId);
+
+    int updateOwnedPost(@Param("idx") long idx, @Param("authorId") String authorId,
+                        @Param("title") String title, @Param("contents") String contents);
+
+    int updateCommtents(@Param("idx") long idx, @Param("authorId") String authorId,
+    					@Param("contents") String contents, @Param("parentIdx") long parentIdx);
+
+    int deleteOwnedPost(@Param("idx") long idx, @Param("authorId") String authorId);
+
+    int deleteComments(@Param("idx") long idx, @Param("authorId") String authorId,
+    					@Param("parentIdx") long parentIdx);
+
+
 }
