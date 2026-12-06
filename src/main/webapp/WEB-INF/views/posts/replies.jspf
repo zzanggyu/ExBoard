@@ -1,0 +1,62 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="post-replies" aria-labelledby="replies-heading">
+    <h2 id="replies-heading">댓글</h2>
+
+    <c:if test="${not empty replyError}">
+        <p role="alert"><c:out value="${replyError}" /></p>
+    </c:if>
+
+    <c:if test="${not empty replies}">
+        <ul class="reply-list">
+            <c:forEach var="reply" items="${replies}">
+                <li class="reply-entry">
+                    <div class="reply-text"><strong><c:out value="${reply.userName}" /></strong>: <c:out value="${reply.contentsPreview}" /></div>
+                    <c:if test="${not empty pageContext.request.remoteUser and pageContext.request.remoteUser eq reply.authorId}">
+                        <c:url var="editReplyUrl" value="/posts/${post.idx}/replies/${reply.idx}/edit" />
+                        <c:url var="deleteReplyUrl" value="/posts/${post.idx}/replies/${reply.idx}/delete" />
+                        <div class="reply-actions">
+                            <details>
+                                <summary class="login-button">수정</summary>
+                                <form class="post-editor-form reply-editor" method="post" action="${editReplyUrl}">
+                                    <input type="hidden" name="<c:out value="${_csrf.parameterName}" />"
+                                           value="<c:out value="${_csrf.token}" />">
+                                    <input type="hidden" name="page" value="${listPage}">
+                                    <label for="reply-edit-${reply.idx}">댓글 내용</label>
+                                    <textarea id="reply-edit-${reply.idx}" name="replyContents" rows="3" required><c:out value="${reply.contents}" /></textarea>
+                                    <div class="post-editor-actions">
+                                        <button class="login-button" type="submit">저장</button>
+                                    </div>
+                                </form>
+                            </details>
+                            <form method="post" action="${deleteReplyUrl}" onsubmit="return confirm('이 댓글을 삭제할까요?');">
+                                <input type="hidden" name="<c:out value="${_csrf.parameterName}" />"
+                                       value="<c:out value="${_csrf.token}" />">
+                                <input type="hidden" name="page" value="${listPage}">
+                                <button class="login-button" type="submit">삭제</button>
+                            </form>
+                        </div>
+                    </c:if>
+                </li>
+            </c:forEach>
+        </ul>
+    </c:if>
+
+    <c:choose>
+        <c:when test="${not empty pageContext.request.remoteUser}">
+            <c:url var="replyUrl" value="/posts/${post.idx}/replies" />
+            <form class="post-editor-form reply-editor" method="post" action="${replyUrl}">
+                <input type="hidden" name="<c:out value="${_csrf.parameterName}" />"
+                       value="<c:out value="${_csrf.token}" />">
+                <input type="hidden" name="page" value="${listPage}">
+                <label for="reply-contents">내용</label>
+                <textarea id="reply-contents" name="replyContents" rows="4" required></textarea>
+                <div class="post-editor-actions">
+                    <button class="login-button" type="submit">댓글 등록</button>
+                </div>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <p><a href="<c:url value='/login' />">로그인</a>하면 댓글을 작성할 수 있어요.</p>
+        </c:otherwise>
+    </c:choose>
+</section>

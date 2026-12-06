@@ -1,0 +1,7 @@
+<%@ page pageEncoding="UTF-8"%>
+<footer class="site-footer">
+	<small>ExBoard · Spring Boot와 JSP로 만든 연습용 게시판</small></br>
+	<small>담당자: 김현규</small></br>
+	<small>email: khgg1001@shinhan.ac.kr</small></br>
+	<small>phone: 010-2716-8327</small>
+</footer>

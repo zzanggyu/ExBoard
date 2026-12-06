@@ -1,0 +1,25 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 로그인 상태에 따라 공통 헤더에 로그인 링크 또는 계정 정보를 표시 --%>
+<header class="site-header">
+    <a class="home-link" href="<c:url value='/' />">
+	    <img src="<c:url value='/images/home.png' />" alt="홈으로 이동">
+	</a>
+    <c:choose>
+        <c:when test="${not empty pageContext.request.remoteUser}">
+            <form class="site-account" method="post" action="<c:url value='/logout' />">
+                <input type="hidden" name="<c:out value="${_csrf.parameterName}" />"
+                       value="<c:out value="${_csrf.token}" />">
+                <span><c:out value="${pageContext.request.remoteUser}" /></span>
+                <c:if test="${pageContext.session.maxInactiveInterval > 0}">
+                    <span class="session-timer" data-session-seconds="${pageContext.session.maxInactiveInterval}" hidden>
+                        세션 만료까지 <time></time>
+                    </span>
+                </c:if>
+                <button class="login-button" type="submit">로그아웃</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <a class="login-button" href="<c:url value='/login' />">로그인</a>
+        </c:otherwise>
+    </c:choose>
+</header>
