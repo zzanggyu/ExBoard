@@ -10,11 +10,12 @@ import com.example.exboard.dto.PostDto;
 @Mapper
 public interface PostMapper {
 
-    List<PostDto> findPosts(@Param("offset") long offset, @Param("pageSize") int pageSize);
+    List<PostDto> findPosts(@Param("offset") long offset, @Param("pageSize") int pageSize,
+                            @Param("searchType") String searchType, @Param("pattern") String pattern);
 
     PostDto findPostByIdx(@Param("idx") long idx);
 
-    long countPosts();
+    long countPosts(@Param("searchType") String searchType, @Param("pattern") String pattern);
 
     List<PostDto> findReplies(@Param("parentIdx") long parentIdx);
 

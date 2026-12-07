@@ -1,9 +1,11 @@
 <%@ page pageEncoding="UTF-8" %>
 <section class="post-replies" aria-labelledby="replies-heading">
-    <h2 id="replies-heading">댓글</h2>
+    <h2 id="replies-heading" tabindex="-1">댓글</h2>
+
+    <p data-reply-request-error role="alert" hidden></p>
 
     <c:if test="${not empty replyError}">
-        <p role="alert"><c:out value="${replyError}" /></p>
+        <p data-reply-validation-error role="alert"><c:out value="${replyError}" /></p>
     </c:if>
 
     <c:if test="${not empty replies}">
@@ -56,7 +58,10 @@
             </form>
         </c:when>
         <c:otherwise>
-            <p><a href="<c:url value='/login' />">로그인</a>하면 댓글을 작성할 수 있어요.</p>
+            <c:url var="replyLoginUrl" value="/posts/${post.idx}/replies/new">
+                <c:param name="page" value="${listPage}" />
+            </c:url>
+            <p class="reply-author"><a href="${replyLoginUrl}">로그인</a>하면 댓글을 작성할 수 있어요.</p>
         </c:otherwise>
     </c:choose>
 </section>

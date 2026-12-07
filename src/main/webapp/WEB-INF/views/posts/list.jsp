@@ -21,6 +21,17 @@
         </c:url>
         <a class="login-button" href="${writeUrl}">새 글 작성</a>
     </div>
+    <c:url var="searchUrl" value="/posts" />
+    <form class="board-search" method="get" action="${searchUrl}">
+        <label for="searchType">검색 기준</label>
+        <select id="searchType" name="searchType">
+            <option value="title" ${searchType ne 'author' ? 'selected' : ''}>제목</option>
+            <option value="author" ${searchType eq 'author' ? 'selected' : ''}>작성자</option>
+        </select>
+        <label for="keyword">검색어</label>
+        <input id="keyword" name="keyword" type="search" value="<c:out value='${keyword}' />">
+        <button class="login-button" type="submit">검색</button>
+    </form>
     <div class="table-wrap">
         <table class="board-table">
             <colgroup>
@@ -41,7 +52,7 @@
             </thead>
             <tbody>
                 <c:if test="${empty posts}">
-                    <tr><td colspan="5">등록된 게시글이 없습니다.</td></tr>
+                    <tr><td colspan="5" class="board-empty-message"><c:out value="${empty keyword ? '등록된 게시글이 없습니다.' : '검색 결과가 없습니다.'}" /></td></tr>
                 </c:if>
                 <c:forEach var="post" items="${posts}" varStatus="status">
                     <tr class="board-post">
@@ -70,10 +81,18 @@
         <nav class="pagination" aria-label="게시판 페이지">
             <c:if test="${currentPage > 1}">
                 <c:url var="firstUrl" value="/posts">
+                    <c:if test="${not empty keyword}">
+                        <c:param name="searchType" value="${searchType}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:if>
                     <c:param name="page" value="1" />
                 </c:url>
                 <a href="${firstUrl}">처음</a>
                 <c:url var="previousUrl" value="/posts">
+                    <c:if test="${not empty keyword}">
+                        <c:param name="searchType" value="${searchType}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:if>
                     <c:param name="page" value="${currentPage - 1}" />
                 </c:url>
                 <a href="${previousUrl}">이전</a>
@@ -86,6 +105,10 @@
                     </c:when>
                     <c:otherwise>
                         <c:url var="pageUrl" value="/posts">
+                            <c:if test="${not empty keyword}">
+                                <c:param name="searchType" value="${searchType}" />
+                                <c:param name="keyword" value="${keyword}" />
+                            </c:if>
                             <c:param name="page" value="${pageNumber}" />
                         </c:url>
                         <a href="${pageUrl}"><c:out value="${pageNumber}" /></a>
@@ -95,10 +118,18 @@
 
             <c:if test="${currentPage < totalPages}">
                 <c:url var="nextUrl" value="/posts">
+                    <c:if test="${not empty keyword}">
+                        <c:param name="searchType" value="${searchType}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:if>
                     <c:param name="page" value="${currentPage + 1}" />
                 </c:url>
                 <a href="${nextUrl}">다음</a>
                 <c:url var="lastUrl" value="/posts">
+                    <c:if test="${not empty keyword}">
+                        <c:param name="searchType" value="${searchType}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:if>
                     <c:param name="page" value="${totalPages}" />
                 </c:url>
                 <a href="${lastUrl}">마지막</a>

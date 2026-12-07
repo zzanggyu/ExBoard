@@ -31,13 +31,20 @@ public class PostController {
 
     // 페이지 범위와 조회 시작 위치를 계산하고 목록 화면에 전달
     @GetMapping("/posts")
-    public String posts(@RequestParam(name = "page", defaultValue = "1") long page, Model model) {
-        long totalPosts = postService.countPosts();
+    public String posts(@RequestParam(name = "page", defaultValue = "1") long page,
+                        @RequestParam(name = "searchType", defaultValue = "title") String searchType,
+                        @RequestParam(name = "keyword", defaultValue = "") String keyword,
+                        Model model) {
+        String criterion = "author".equals(searchType) ? "author" : "title";
+        String searchText = keyword.strip();
+        long totalPosts = postService.countPosts(criterion, searchText);
         long totalPages = Math.max(1L, Math.ceilDiv(totalPosts, PAGE_SIZE));
         long currentPage = Math.clamp(page, 1L, totalPages);
         long offset = (currentPage - 1) * PAGE_SIZE;
 
-        model.addAttribute("posts", postService.findPosts(offset, PAGE_SIZE));
+        model.addAttribute("posts", postService.findPosts(offset, PAGE_SIZE, criterion, searchText));
+        model.addAttribute("searchType", criterion);
+        model.addAttribute("keyword", searchText);
         model.addAttribute("offset", offset);
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("totalPages", totalPages);
@@ -68,6 +75,7 @@ public class PostController {
             return "posts/write";
         }
 
+        // 작성자 ID는 서버가 확인한 로그인 정보에서 가져옴
         postService.createPost(principal.getName(), title.strip(), contents);
         return "redirect:/posts";
     }
@@ -80,6 +88,7 @@ public class PostController {
         var post = postService.findPostByIdx(idx)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("post", post);
+        // 버튼 표시를 결정하고, 실제 수정 및 삭제 권한은 SQL 조건에서도 검사
         model.addAttribute("canManagePost", principal != null && principal.getName().equals(post.getAuthorId()));
         model.addAttribute("listPage", Math.max(1L, page));
         if (post.getDepth() == 0) {
@@ -124,6 +133,12 @@ public class PostController {
     }
 
     // 댓글을 저장한 뒤 원글의 댓글 영역으로 돌아감
+    @GetMapping("/posts/{idx}/replies/new")
+    public String openReplyForm(@PathVariable("idx") long idx,
+                                @RequestParam(name = "page", defaultValue = "1") long page) {
+        return replyRedirect(idx, page);
+    }
+
     @PostMapping("/posts/{idx}/replies")
     public String createReply(@PathVariable("idx") long idx,
                               @RequestParam("replyContents") String contents,

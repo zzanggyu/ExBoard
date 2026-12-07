@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="<c:url value='/css/header.css' />">
     <link rel="stylesheet" href="<c:url value='/css/footer.css' />">
     <script defer src="<c:url value='/js/session-timer.js' />"></script>
+    <script defer src="<c:url value='/js/replies.js' />"></script>
 </head>
 <body>
     <%@ include file="/WEB-INF/views/shared/header.jspf" %>

@@ -37,16 +37,24 @@ public class PostService {
     }
 
     // 전체 페이지 수를 계산할 때 사용할 게시글 건수를 조회
-    public long countPosts() {
-        return postMapper.countPosts();
+    public long countPosts(String searchType, String keyword) {
+        return postMapper.countPosts(searchType, searchPattern(keyword));
     }
     
     // 요청한 페이지의 게시글을 조회하고 각 글의 본문 표시용 텍스트를 준비
-    public List<PostDto> findPosts(long offset, int pageSize) {
-        List<PostDto> posts = postMapper.findPosts(offset, pageSize);
+    public List<PostDto> findPosts(long offset, int pageSize, String searchType, String keyword) {
+        List<PostDto> posts = postMapper.findPosts(offset, pageSize, searchType, searchPattern(keyword));
 
         posts.forEach(this::prepareContentsPreview);
         return posts;
+    }
+
+    private String searchPattern(String keyword) {
+        if (keyword.isEmpty()) {
+            return "";
+        }
+        return "%" + keyword.replace("~", "~~").replace("%", "~%")
+                .replace("_", "~_").replace("[", "~[") + "%";
     }
 
     // 글 번호로 상세 데이터를 조회하고, 글이 있을 때만 본문 표시용 텍스트를 준비

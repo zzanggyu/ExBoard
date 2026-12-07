@@ -1,5 +1,8 @@
 package com.example.exboard.dto;
 
+import lombok.Getter;
+
+@Getter
 public class AccountDto {
 
     private final String userId;
@@ -8,13 +11,5 @@ public class AccountDto {
     public AccountDto(String userId, String passwordHash) {
         this.userId = userId;
         this.passwordHash = passwordHash;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public String getPasswordHash() {
-        return passwordHash;
     }
 }
