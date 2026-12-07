@@ -14,14 +14,17 @@
     <script defer src="<c:url value='/js/replies.js' />"></script>
 </head>
 <body>
+    <%-- ===== 공통 헤더 ===== --%>
     <%@ include file="/WEB-INF/views/shared/header.jspf" %>
     <main class="post-detail">
+        <%-- ===== 목록 이동 ===== --%>
         <c:url var="listUrl" value="/posts">
             <c:param name="page" value="${listPage}" />
         </c:url>
         <a href="${listUrl}">목록으로</a>
 
         <article>
+            <%-- ===== 게시글 정보 ===== --%>
             <header class="post-detail-header">
                 <h1><c:out value="${post.title}" default="제목 없음" /></h1>
                 <p>
@@ -29,9 +32,11 @@
                     | 등록일: <c:out value="${fn:substring(post.regDate, 0, 16)}" />
                 </p>
             </header>
-            <div class="post-detail-body"><c:out value="${post.contentsPreview}" /></div>
+            <%-- ===== 본문 ===== --%>
+            <div class="post-detail-body"><c:out value="${post.contentsText}" /></div>
         </article>
 
+        <%-- ===== 작성자 수정·삭제 ===== --%>
         <c:if test="${canManagePost}">
             <c:url var="editUrl" value="/posts/${post.idx}/edit">
                 <c:param name="page" value="${listPage}" />
@@ -46,10 +51,12 @@
                 <button class="login-button" type="submit">삭제</button>
             </form>
         </c:if>
+        <%-- ===== 댓글 영역 ===== --%>
         <c:if test="${post.depth eq 0}">
             <%@ include file="/WEB-INF/views/posts/replies.jspf" %>
         </c:if>
     </main>
+    <%-- ===== 공통 푸터 ===== --%>
     <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
 </body>
 </html>

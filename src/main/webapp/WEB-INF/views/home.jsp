@@ -12,11 +12,14 @@
     <script defer src="<c:url value='/js/session-timer.js' />"></script>
 </head>
 <body>
+    <%-- ===== 공통 헤더 ===== --%>
     <%@ include file="/WEB-INF/views/shared/header.jspf" %>
+    <%-- ===== 메인 화면 ===== --%>
     <main>
         <h1>메인페이지</h1>
         <a href="<c:url value='/posts' />">게시판</a>
     </main>
+    <%-- ===== 공통 푸터 ===== --%>
     <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
 </body>
 </html>

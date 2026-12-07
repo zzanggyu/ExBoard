@@ -5,6 +5,7 @@
 
 <mapper namespace="com.example.exboard.mapper.PostMapper">
 	<!-- 검색필터 -->
+    <!-- ===== SELECT · 조회 ===== -->
     <!-- 목록과 건수 쿼리의 검색 조건을 공유해 페이지 수와 조회 결과를 맞춤 -->
     <sql id="postSearchFilter">
         <if test="pattern != null and pattern != ''">
@@ -65,6 +66,7 @@
     </select>
     
     
+    <!-- ===== INSERT · 등록 ===== -->
     <!-- '새 글'을 저장하고 자동 생성한 IDX를 DTO에 채움 -->
     <insert id="insertPost" useGeneratedKeys="true" keyProperty="post.idx" keyColumn="IDX">
         INSERT INTO dbo.TB_QNA_TET_BOARD (
@@ -90,6 +92,7 @@
           AND DEPTH = 0
     </insert>
     
+    <!-- ===== UPDATE · 수정 ===== -->
     <!-- 글 번호와 작성자 아이디가 일치할 때 '게시글' 제목과 본문만 수정 -->
     <update id="updateOwnedPost">
         UPDATE dbo.TB_QNA_TET_BOARD
@@ -110,6 +113,7 @@
            AND DEPTH = 1
     </update>
     
+    <!-- ===== DELETE · 삭제 ===== -->
     <!-- 글 번호와 작성자 아이디가 모두 일치하는 글만 삭제 -->
     <delete id="deleteOwnedPost">
         DELETE 

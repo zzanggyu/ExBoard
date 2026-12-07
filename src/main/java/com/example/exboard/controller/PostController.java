@@ -29,6 +29,7 @@ public class PostController {
         this.postService = postService;
     }
 
+    // ===== 게시글 조회 =====
     // 페이지 범위와 조회 시작 위치를 계산하고 목록 화면에 전달
     @GetMapping("/posts")
     public String posts(@RequestParam(name = "page", defaultValue = "1") long page,
@@ -53,6 +54,25 @@ public class PostController {
         return "posts/list";
     }
 
+    // ===== 게시글 상세(댓글) 조회 =====
+    // 글 한 건을 조회하고 목록으로 돌아갈 페이지 번호를 전달
+    @GetMapping("/posts/{idx}")
+    public String detail(@PathVariable("idx") long idx,
+                         @RequestParam(name = "page", defaultValue = "1") long page,
+                         Principal principal, Model model) {
+        var post = postService.findPostByIdx(idx)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("post", post);
+        // 버튼 표시를 결정하고, 실제 수정 및 삭제 권한은 SQL 조건에서도 검사
+        model.addAttribute("canManagePost", principal != null && principal.getName().equals(post.getAuthorId()));
+        model.addAttribute("listPage", Math.max(1L, page));
+        if (post.getDepth() == 0) {
+            model.addAttribute("replies", postService.findReplies(idx));
+        }
+        return "posts/detail";
+    }
+
+    // ===== 게시글 등록 =====
     // 글쓰기 화면을 열고 취소 시 돌아갈 목록 페이지를 전달
     @GetMapping("/posts/new")
     public String write(@RequestParam(name = "page", defaultValue = "1") long page, Model model) {
@@ -80,23 +100,7 @@ public class PostController {
         return "redirect:/posts";
     }
 
-    // 글 한 건을 조회하고 목록으로 돌아갈 페이지 번호를 전달
-    @GetMapping("/posts/{idx}")
-    public String detail(@PathVariable("idx") long idx,
-                         @RequestParam(name = "page", defaultValue = "1") long page,
-                         Principal principal, Model model) {
-        var post = postService.findPostByIdx(idx)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        model.addAttribute("post", post);
-        // 버튼 표시를 결정하고, 실제 수정 및 삭제 권한은 SQL 조건에서도 검사
-        model.addAttribute("canManagePost", principal != null && principal.getName().equals(post.getAuthorId()));
-        model.addAttribute("listPage", Math.max(1L, page));
-        if (post.getDepth() == 0) {
-            model.addAttribute("replies", postService.findReplies(idx));
-        }
-        return "posts/detail";
-    }
-
+    // ===== 게시글 수정 =====
     // 로그인한 작성자에게 기존 제목과 본문을 채운 수정 폼을 표시
     @GetMapping("/posts/{idx}/edit")
     public String edit(@PathVariable("idx") long idx,
@@ -132,6 +136,17 @@ public class PostController {
         return "redirect:/posts/" + idx + "?page=" + listPage;
     }
 
+    // ===== 게시글 삭제 =====
+    // 로그인한 작성자의 글을 삭제한 뒤 보고 있던 목록으로 이동
+    @PostMapping("/posts/{idx}/delete")
+    public String delete(@PathVariable("idx") long idx,
+                         @RequestParam(name = "page", defaultValue = "1") long page,
+                         Principal principal) {
+        postService.deletePost(idx, principal.getName());
+        return "redirect:/posts?page=" + Math.max(1L, page);
+    }
+
+    // ===== 댓글 등록 =====
     // 댓글을 저장한 뒤 원글의 댓글 영역으로 돌아감
     @GetMapping("/posts/{idx}/replies/new")
     public String openReplyForm(@PathVariable("idx") long idx,
@@ -152,6 +167,7 @@ public class PostController {
         return replyRedirect(idx, page);
     }
 
+    // ===== 댓글 수정 =====
     // 댓글 수정
     @PostMapping("/posts/{idx}/replies/{replyIdx}/edit")
     public String updateReply(@PathVariable("idx") long idx,
@@ -167,7 +183,7 @@ public class PostController {
         return replyRedirect(idx, page);
     }
 
-    
+    // ===== 댓글 삭제 =====
     // 댓글 삭제
     @PostMapping("/posts/{idx}/replies/{replyIdx}/delete")
     public String deleteReply(@PathVariable("idx") long idx,
@@ -178,22 +194,14 @@ public class PostController {
         return replyRedirect(idx, page);
     }
 
-    // 로그인한 작성자의 글을 삭제한 뒤 보고 있던 목록으로 이동
-    @PostMapping("/posts/{idx}/delete")
-    public String delete(@PathVariable("idx") long idx,
-                         @RequestParam(name = "page", defaultValue = "1") long page,
-                         Principal principal) {
-        postService.deletePost(idx, principal.getName());
-        return "redirect:/posts?page=" + Math.max(1L, page);
-    }
-
-    // MSSQL 연결을 확인
+    // ===== DB 연결 확인 =====
     @GetMapping("/db-check")
     @ResponseBody
     public Integer checkDatabase() {
         return jdbcTemplate.queryForObject("SELECT 1", Integer.class);
     }
 
+    // ===== 응답 경로 생성 =====
     private String replyRedirect(long idx, long page) {
         return "redirect:/posts/" + idx + "?page=" + Math.max(1L, page) + "#replies-heading";
     }

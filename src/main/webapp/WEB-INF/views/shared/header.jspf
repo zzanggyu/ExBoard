@@ -19,7 +19,16 @@
             </form>
         </c:when>
         <c:otherwise>
-            <a class="login-button" href="<c:url value='/login' />">로그인</a>
+            <c:url var="headerLoginUrl" value="/login">
+                <c:if test="${requestScope['jakarta.servlet.forward.servlet_path'] ne '/login'}">
+                    <c:set var="currentPath" value="${requestScope['jakarta.servlet.forward.request_uri']}" />
+                    <c:set var="currentQuery" value="${requestScope['jakarta.servlet.forward.query_string']}" />
+                    <c:if test="${not empty currentPath}">
+                        <c:param name="returnTo" value="${currentPath}${not empty currentQuery ? '?'.concat(currentQuery) : ''}" />
+                    </c:if>
+                </c:if>
+            </c:url>
+            <a class="login-button" href="<c:out value='${headerLoginUrl}' />">로그인</a>
         </c:otherwise>
     </c:choose>
 </header>

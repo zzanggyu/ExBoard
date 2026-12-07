@@ -13,6 +13,6 @@ public class PostDto {
     private String title; // 제목
     private String userName; // 작성자
     private String contents; // 본문
-    private String contentsPreview; // 본문에서 html태그 제거
+    private String contentsText; // 본문에서 html태그 제거
     private String regDate; // 등록일
 }

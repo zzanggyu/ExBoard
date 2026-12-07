@@ -1,6 +1,8 @@
 package com.example.exboard.config;
 
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import jakarta.servlet.DispatcherType;
 
@@ -12,6 +14,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
@@ -32,7 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/posts/new", "/posts/{idx}/replies/new").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/", "/posts", "/posts/{idx}", "/css/**", "/js/session-timer.js", "/js/replies.js", "/db-check", "/images/home.png")
+                        .requestMatchers(HttpMethod.GET, "/", "/login", "/posts", "/posts/{idx}", "/css/**", "/js/session-timer.js", "/js/replies.js", "/db-check", "/images/home.png")
                         .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
@@ -43,7 +46,8 @@ public class SecurityConfig {
                             var savedRequest = requestCache.getRequest(request, response);
                             String savedPath = savedRequest == null ? "" : URI.create(savedRequest.getRedirectUrl()).getPath();
                             String contextPath = request.getContextPath();
-                            if (savedPath.startsWith(contextPath)
+                            String returnTo = boardReturnPath(request.getParameter("returnTo"), contextPath);
+                            if (returnTo == null && savedPath.startsWith(contextPath)
                                     && savedPath.substring(contextPath.length()).matches("/posts/[0-9]+/replies/new")) {
                                 replySuccess.onAuthenticationSuccess(request, response, authentication);
                                 return;
@@ -51,12 +55,43 @@ public class SecurityConfig {
                             boolean fromWritePage = (contextPath + "/posts/new").equals(savedPath);
                             requestCache.removeRequest(request, response);
                             var handler = fromWritePage ? boardSuccess : homeSuccess;
+                            if (returnTo != null) {
+                                handler = new SimpleUrlAuthenticationSuccessHandler(returnTo);
+                            }
                             handler.onAuthenticationSuccess(request, response, authentication);
                         })
-                        .failureUrl("/login?error")
+                        .failureHandler((request, response, exception) -> {
+                            String contextPath = request.getContextPath();
+                            String returnTo = boardReturnPath(request.getParameter("returnTo"), contextPath);
+                            String failureUrl = "/login?error";
+                            if (returnTo != null) {
+                                failureUrl += "&returnTo=" + URLEncoder.encode(contextPath + returnTo, StandardCharsets.UTF_8);
+                            }
+                            new SimpleUrlAuthenticationFailureHandler(failureUrl)
+                                    .onAuthenticationFailure(request, response, exception);
+                        })
                         .permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/"))
                 .build();
+    }
+
+    // 헤더 로그인은 게시판 목록과 숫자 ID로 접근하는 상세 화면으로만 복귀
+    private String boardReturnPath(String returnTo, String contextPath) {
+        if (returnTo == null || !returnTo.startsWith(contextPath + "/")) {
+            return null;
+        }
+
+        String path = returnTo.substring(contextPath.length());
+        try {
+            URI target = URI.create(path);
+            if (path.startsWith("/posts") && target.getRawFragment() == null
+                    && target.getRawPath().matches("/posts(?:/[0-9]+)?")) {
+                return path;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // 잘못된 복귀 경로는 기본 로그인 성공 경로로 처리
+        }
+        return null;
     }
 
     @Bean

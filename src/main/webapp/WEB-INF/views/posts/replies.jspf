@@ -2,17 +2,19 @@
 <section class="post-replies" aria-labelledby="replies-heading">
     <h2 id="replies-heading" tabindex="-1">댓글</h2>
 
+    <%-- ===== 댓글 오류 ===== --%>
     <p data-reply-request-error role="alert" hidden></p>
 
     <c:if test="${not empty replyError}">
         <p data-reply-validation-error role="alert"><c:out value="${replyError}" /></p>
     </c:if>
 
+    <%-- ===== 댓글 목록과 수정·삭제 ===== --%>
     <c:if test="${not empty replies}">
         <ul class="reply-list">
             <c:forEach var="reply" items="${replies}">
                 <li class="reply-entry">
-                    <div class="reply-text"><strong><c:out value="${reply.userName}" /></strong>: <c:out value="${reply.contentsPreview}" /></div>
+                    <div class="reply-text"><strong><c:out value="${reply.userName}" /></strong>: <c:out value="${reply.contentsText}" /></div>
                     <c:if test="${not empty pageContext.request.remoteUser and pageContext.request.remoteUser eq reply.authorId}">
                         <c:url var="editReplyUrl" value="/posts/${post.idx}/replies/${reply.idx}/edit" />
                         <c:url var="deleteReplyUrl" value="/posts/${post.idx}/replies/${reply.idx}/delete" />
@@ -43,6 +45,7 @@
         </ul>
     </c:if>
 
+    <%-- ===== 댓글 작성과 로그인 안내 ===== --%>
     <c:choose>
         <c:when test="${not empty pageContext.request.remoteUser}">
             <c:url var="replyUrl" value="/posts/${post.idx}/replies" />

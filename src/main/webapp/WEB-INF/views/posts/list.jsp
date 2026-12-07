@@ -13,7 +13,9 @@
     <script defer src="<c:url value='/js/session-timer.js' />"></script>
 </head>
 <body>
+    <%-- ===== 공통 헤더 ===== --%>
     <%@ include file="/WEB-INF/views/shared/header.jspf" %>
+    <%-- ===== 게시판 제목과 새 글 작성 ===== --%>
     <div class="board-toolbar">
         <h1>게시판</h1>
         <c:url var="writeUrl" value="/posts/new">
@@ -21,6 +23,7 @@
         </c:url>
         <a class="login-button" href="${writeUrl}">새 글 작성</a>
     </div>
+    <%-- ===== 검색 폼 ===== --%>
     <c:url var="searchUrl" value="/posts" />
     <form class="board-search" method="get" action="${searchUrl}">
         <label for="searchType">검색 기준</label>
@@ -32,6 +35,7 @@
         <input id="keyword" name="keyword" type="search" value="<c:out value='${keyword}' />">
         <button class="login-button" type="submit">검색</button>
     </form>
+    <%-- ===== 게시글 목록 ===== --%>
     <div class="table-wrap">
         <table class="board-table">
             <colgroup>
@@ -67,7 +71,7 @@
                         </td>
                         <td>    	
                         	<div class="board-preview">
-					        	<c:out value="${post.contentsPreview}" />
+					        	<c:out value="${post.contentsText}" />
 					    	</div>
 					    </td>
                         <td class="board-author-name"><c:out value="${post.userName}" /></td>
@@ -77,6 +81,7 @@
             </tbody>
         </table>
     </div>
+    <%-- ===== 페이지 이동 ===== --%>
     <c:if test="${totalPages > 1}">
         <nav class="pagination" aria-label="게시판 페이지">
             <c:if test="${currentPage > 1}">
@@ -136,6 +141,7 @@
             </c:if>
         </nav>
     </c:if>
+    <%-- ===== 공통 푸터 ===== --%>
     <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
 </body>
 </html>
